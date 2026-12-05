@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Analysis Today | Mohamed Ali Gold</title>
+<meta name="description" content="Free daily gold (XAU/USD) analysis: live price, support and resistance, today's bias and a simple signal.">
+<meta property="og:title" content="Gold Analysis Today (XAU/USD)">
+<meta property="og:description" content="Live gold price, key levels and today's bias. Free, updated every time you open it.">
+<style>
+:root{--bg:#0e1116;--card:#171b22;--line:#262c36;--tx:#e8e6df;--mut:#8b93a1;--gold:#d4a73a;--g:#3fb37f;--r:#e0584f;--y:#d9b04a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand{font-weight:700;letter-spacing:.04em;color:var(--gold)}
+.date{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h1{font-size:14px;margin:0 0 6px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.price{font-size:44px;font-weight:700;letter-spacing:-.02em}
+.chg{font-size:15px;margin-left:8px}
+.up{color:var(--g)}.down{color:var(--r)}
+.sub{color:var(--mut);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.price{font-size:38px}}
+.lv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.lv:last-child{border:0}
+.lv b{font-variant-numeric:tabular-nums}
+.res b{color:var(--r)}.sup b{color:var(--g)}
+.sig{display:inline-block;font-weight:800;font-size:22px;padding:6px 18px;border-radius:10px;margin:2px 0 10px;letter-spacing:.05em}
+.BUY{background:rgba(63,179,127,.15);color:var(--g)}.SELL{background:rgba(224,88,79,.15);color:var(--r)}.WAIT{background:rgba(217,176,74,.15);color:var(--y)}
+.btn{display:block;text-align:center;background:var(--gold);color:#17130a;font-weight:800;padding:16px;border-radius:12px;text-decoration:none;font-size:18px;margin:6px 0}
+.btn:hover{filter:brightness(1.08)}
+.note{font-size:12.5px;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:4px;position:relative;margin:10px 0 4px}
+.bar i{position:absolute;top:-4px;width:3px;height:14px;background:var(--gold);border-radius:2px}
+#err{display:none;color:var(--r)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">MOHAMED ALI GOLD</div><div class="date" id="date"></div></header>
+
+<div class="card">
+<h1>Gold spot (XAU/USD)</h1>
+<div><span class="price" id="price">--</span><span class="chg" id="chg"></span></div>
+<div class="sub" id="upd">Loading live price...</div>
+<div id="err">Live data is temporarily unavailable. Please refresh in a minute.</div>
+</div>
+
+<div class="card">
+<h1>Today's signal</h1>
+<div class="sig WAIT" id="sig">--</div>
+<div id="why">Reading the market...</div>
+<div class="sub" style="margin-top:8px" id="inval"></div>
+</div>
+
+<div class="grid">
+<div class="card"><h1>Today's bias</h1>
+<div id="bias" style="font-size:20px;font-weight:700">--</div>
+<div class="sub" id="biasWhy"></div>
+<div class="bar"><i id="rsiPin" style="left:50%"></i></div>
+<div class="sub" id="rsiTxt"></div></div>
+<div class="card"><h1>Key levels</h1><div id="levels">--</div></div>
+</div>
+
+<div class="card" style="text-align:center">
+<div style="font-weight:700;margin-bottom:4px">Get the daily gold analysis in your pocket</div>
+<div class="sub" style="margin-bottom:10px">Levels and updates posted every day. Free.</div>
+<a class="btn" id="join" href="https://t.me/MohamedAliGold" target="_blank" rel="noopener">Join the free channel</a>
+</div>
+
+<div class="card note">
+<b>Read this.</b> This page is a technical analysis tool for education and information. It is not financial advice and it is not an offer to buy or sell anything. Gold is volatile. Every trade can lose money, and no analysis or signal guarantees profit. Past moves do not predict future results. Only risk money you can afford to lose and make your own decisions.
+<div style="margin-top:8px">How it works: levels come from the last 60 daily candles (swing highs and lows). The bias uses the 20 and 50 day averages and momentum (RSI 14). The signal is rule-based and refreshes each time you open the page.</div>
+</div>
+</div>
+
+<script>
+const f=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const ema=(a,p)=>{const k=2/(p+1);let e=a[0];return a.map(v=>e=v*k+e*(1-k))};
+function rsi(c,p=14){let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}g/=p;l/=p;
+ for(let i=p+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p}
+ return l===0?100:100-100/(1+g/l)}
+function cluster(vals,tol){vals=[...vals].sort((a,b)=>a-b);const out=[];for(const v of vals){const l=out[out.length-1];if(l&&v-l.s/l.n<tol){l.s+=v;l.n++}else out.push({s:v,n:1})}return out.map(o=>({p:o.s/o.n,n:o.n}))}
+
+async function run(){
+ document.getElementById('date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ let spot,candles;
+ const [a,b]=await Promise.all([
+  fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'}).then(r=>r.json()),
+  fetch('https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=1d&limit=90').then(r=>r.json())
+ ]);
+ spot=a.price;
+ const k=b.map(x=>({o:+x[1],h:+x[2],l:+x[3],c:+x[4]}));
+ // align candle history to spot
+ const basis=spot-k[k.length-1].c;
+ const C=k.map(x=>({o:x.o+basis,h:x.h+basis,l:x.l+basis,c:x.c+basis}));
+ const closed=C.slice(0,-1); // completed days
+ const y=closed[closed.length-1], prevClose=y.c;
+ const chg=spot-prevClose, pct=chg/prevClose*100;
+ document.getElementById('price').textContent='$'+f(spot);
+ const ce=document.getElementById('chg');ce.textContent=(chg>=0?'+':'')+f(chg)+' ('+(pct>=0?'+':'')+f(pct)+'%) vs yesterday';ce.className='chg '+(chg>=0?'up':'down');
+ const wd=new Date().getUTCDay();document.getElementById('upd').textContent=((wd===6||wd===0)?'Markets are closed for the weekend, so the price is flat. ':'')+'Per troy ounce. Live at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+' your time.';
+
+ const closes=C.map(x=>x.c);
+ const e20=ema(closes,20).pop(), e50=ema(closes,50).pop(), r=rsi(closes);
+ // ATR14
+ let tr=[];for(let i=1;i<C.length;i++)tr.push(Math.max(C[i].h-C[i].l,Math.abs(C[i].h-C[i-1].c),Math.abs(C[i].l-C[i-1].c)));
+ const atr=tr.slice(-14).reduce((a,b)=>a+b,0)/14;
+
+ // swing points over last 60 completed days
+ const w=closed.slice(-60),hi=[],lo=[];
+ for(let i=2;i<w.length-2;i++){
+  if(w[i].h>=Math.max(w[i-1].h,w[i-2].h,w[i+1].h,w[i+2].h))hi.push(w[i].h);
+  if(w[i].l<=Math.min(w[i-1].l,w[i-2].l,w[i+1].l,w[i+2].l))lo.push(w[i].l);
+ }
+ hi.push(Math.max(...w.map(x=>x.h)));lo.push(Math.min(...w.map(x=>x.l)));
+ const P=(y.h+y.l+y.c)/3; // classic pivot
+ hi.push(2*P-y.l);lo.push(2*P-y.h);
+ const tol=atr*0.5;
+ const res=cluster(hi.filter(v=>v>spot),tol).sort((a,b)=>a.p-b.p).slice(0,2);
+ const sup=cluster(lo.filter(v=>v<spot),tol).sort((a,b)=>b.p-a.p).slice(0,2);
+ const R1=res[0]?res[0].p:spot+atr, S1=sup[0]?sup[0].p:spot-atr;
+
+ // bias and signal
+ let score=0;const why=[];
+ if(spot>e20&&e20>e50){score+=2;why.push('price is above the 20 and 50 day averages, a healthy uptrend')}
+ else if(spot<e20&&e20<e50){score-=2;why.push('price is below the 20 and 50 day averages, a downtrend')}
+ else if(spot>e50){score+=1;why.push('price holds above the 50 day average but the short trend is mixed')}
+ else{score-=1;why.push('price sits below the 50 day average with a mixed short trend')}
+ if(r>70){score-=1;why.push('momentum is stretched (RSI '+f(r,0)+'), so chasing here is risky')}
+ else if(r<30){score+=1;why.push('momentum is oversold (RSI '+f(r,0)+'), which often invites a bounce')}
+ else if(r>=55){why.push('momentum is firm (RSI '+f(r,0)+')')}
+ else if(r<=45){why.push('momentum is soft (RSI '+f(r,0)+')')}
+ else why.push('momentum is neutral (RSI '+f(r,0)+')');
+ const dR=R1-spot,dS=spot-S1;
+ let near='';
+ if(dR<atr*0.5){score-=1;near='price is pressing right under resistance at $'+f(R1,0)}
+ else if(dS<atr*0.5){score+=1;near='price is sitting on support at $'+f(S1,0)}
+ if(near)why.push(near);
+ let sig='WAIT';if(score>=2)sig='BUY';else if(score<=-2)sig='SELL';
+ const s=document.getElementById('sig');s.textContent=sig==='WAIT'?'WAIT':sig;s.className='sig '+sig;
+ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+ let lead={BUY:'The balance favors buyers today: ',SELL:'The balance favors sellers today: ',WAIT:'No clean edge right now: '}[sig];
+ document.getElementById('why').textContent=lead+why.join('; ')+'.';
+ const iv=document.getElementById('inval');
+ if(sig==='BUY')iv.textContent='The idea is wrong if gold closes below $'+f(S1,0)+'. First area to watch above: $'+f(R1,0)+'.';
+ else if(sig==='SELL')iv.textContent='The idea is wrong if gold closes above $'+f(R1,0)+'. First area to watch below: $'+f(S1,0)+'.';
+ else iv.textContent='Patience pays here. A clean break above $'+f(R1,0)+' or below $'+f(S1,0)+' would change the picture.';
+
+ const bias=score>=2?'Bullish':score<=-2?'Bearish':score>0?'Mildly bullish':score<0?'Mildly bearish':'Neutral';
+ document.getElementById('bias').textContent=bias;
+ document.getElementById('bias').className=score>0?'up':score<0?'down':'';
+ document.getElementById('biasWhy').textContent='20-day avg $'+f(e20,0)+' | 50-day avg $'+f(e50,0);
+ document.getElementById('rsiPin').style.left=Math.min(98,Math.max(1,r))+'%';
+ document.getElementById('rsiTxt').textContent='RSI(14): '+f(r,0)+' (30 oversold, 70 overbought)';
+
+ let h='';
+ res.slice().reverse().forEach((x,i)=>h+='<div class="lv res"><span>Resistance '+(res.length-i)+'</span><b>$'+f(x.p,0)+'</b></div>');
+ h+='<div class="lv"><span>Now</span><b>$'+f(spot,0)+'</b></div>';
+ sup.forEach((x,i)=>h+='<div class="lv sup"><span>Support '+(i+1)+'</span><b>$'+f(x.p,0)+'</b></div>');
+ document.getElementById('levels').innerHTML=h;
+}
+run().catch(e=>{console.error(e);document.getElementById('err').style.display='block';document.getElementById('upd').textContent=''});
+</script>
+</body>
+</html>
