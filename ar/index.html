@@ -55,7 +55,7 @@ h1{font-size:14px;margin:0 0 6px;color:var(--mut);font-weight:600;letter-spacing
 <div class="sig WAIT" id="sig">--</div>
 <div id="why">بقرا السوق...</div>
 <div class="sub" style="margin-top:8px" id="inval"></div>
-<div class="plan" id="plan"><b>توجيه التحليل اليومي (6 ديسمبر):</b> السوق مقفول وآخر إغلاق الجمعة عند 3,795 دولار. شراء مضاربي على تراجع فقط: منطقة الدخول 3,700 – 3,730، الهدف الأول 3,800، الهدف التاني 3,840، ووقف الخسارة إغلاق يومي تحت 3,650. الفكرة بتتلغي بإغلاق يومي تحت 3,650. تعليمي، مش نصيحة استثمارية.</div>
+<div class="plan" id="plan">بقرا السعر الحي...</div>
 </div>
 
 <div class="grid">
@@ -105,6 +105,18 @@ async function run(){
  document.getElementById('price').textContent='$'+f(spot);
  const ce=document.getElementById('chg');ce.textContent=(chg>=0?'+':'')+f(chg)+' ('+(pct>=0?'+':'')+f(pct)+'%) عن امبارح';ce.className='chg '+(chg>=0?'up':'down');
  const wd=new Date().getUTCDay();document.getElementById('upd').textContent=((wd===6||wd===0)?'الأسواق مقفولة في الويك إند، فالسعر ثابت. ':'')+'سعر الأونصة. حي الساعة '+new Date().toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit'})+' بتوقيت جهازك.';
+
+ // plan rendered from live price
+ const PLAN={lo:3700,hi:3730,t1:3800,t2:3840,stop:3650};
+ (function(){
+  const el=document.getElementById('plan'); if(!el) return;
+  let t;
+  if(spot>PLAN.hi) t='السعر دلوقتي '+f(spot)+' دولار، فوق منطقة الدخول ('+f(PLAN.lo,0)+' – '+f(PLAN.hi,0)+'). مفيش دخول من هنا ومفيش مطاردة: الخطة شراء على تراجع لمنطقة الدخول، هدف أول '+f(PLAN.t1,0)+' وهدف تاني '+f(PLAN.t2,0)+'، ووقف خسارة إغلاق يومي تحت '+f(PLAN.stop,0)+'.';
+  else if(spot>=PLAN.lo) t='السعر دلوقتي '+f(spot)+' دولار، جوه منطقة الدخول ('+f(PLAN.lo,0)+' – '+f(PLAN.hi,0)+'). الخطة شغالة: هدف أول '+f(PLAN.t1,0)+' وهدف تاني '+f(PLAN.t2,0)+'، ووقف خسارة إغلاق يومي تحت '+f(PLAN.stop,0)+'.';
+  else if(spot>PLAN.stop) t='السعر دلوقتي '+f(spot)+' دولار، تحت منطقة الدخول وفوق الوقف. مفيش دخول جديد لحد ما يرجع فوق '+f(PLAN.lo,0)+'، والوقف إغلاق يومي تحت '+f(PLAN.stop,0)+'.';
+  else t='السعر دلوقتي '+f(spot)+' دولار، تحت الوقف '+f(PLAN.stop,0)+'. الخطة بتتلغي ومفيش صفقة.';
+  el.innerHTML='<b>الخطة الحالية:</b> '+t+' تعليمي، مش نصيحة استثمارية.';
+ })();
 
  const closes=C.map(x=>x.c);
  const e20=ema(closes,20).pop(), e50=ema(closes,50).pop(), r=rsi(closes);
