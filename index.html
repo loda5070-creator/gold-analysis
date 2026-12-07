@@ -72,6 +72,14 @@ h1{font-size:14px;margin:0 0 6px;color:var(--mut);font-weight:600;text-transform
 <a class="btn" id="join" href="https://t.me/MohamedAliGold" target="_blank" rel="noopener">Join the free channel</a>
 </div>
 
+<div class="card">
+<h1>Signals log <span class="tag">(every signal, win or loss)</span></h1>
+<div class="sub" style="margin-bottom:8px">Every signal published, with its result. A signal whose entry zone was never reached is not a loss and not a win: it is a trade that did not happen.</div>
+<div id="log">Loading the log...</div>
+<div class="sub" id="logSum" style="margin-top:10px"></div>
+<div class="sub" style="margin-top:6px"><a href="https://t.me/dahab_signals_eg/35" target="_blank" rel="noopener" style="color:var(--gold)">The same log on the channel</a></div>
+</div>
+
 <div class="card note">
 <b>Read this.</b> This page is a technical analysis tool for education and information. It is not financial advice and it is not an offer to buy or sell anything. Gold is volatile. Every trade can lose money, and no analysis or signal guarantees profit. Past moves do not predict future results. Only risk money you can afford to lose and make your own decisions.
 <div style="margin-top:8px">How it works: levels come from the last 60 daily candles (swing highs and lows). The bias uses the 20 and 50 day averages and momentum (RSI 14). The signal is rule-based and refreshes each time you open the page.</div>
@@ -177,6 +185,28 @@ async function run(){
  document.getElementById('levels').innerHTML=h;
 }
 run().catch(e=>{console.error(e);document.getElementById('err').style.display='block';document.getElementById('upd').textContent=''});
+</script>
+<script>
+const LOG=[
+ {d:'Wed 2 Dec',dir:'Buy',lo:3580,hi:3610,t1:3700,t2:3808,stop:3520,r:'no',n:'Price never came back to the entry zone.'},
+ {d:'Thu 3 Dec',dir:'Buy on a pullback',lo:3610,hi:3640,t1:3700,t2:3765,stop:3570,r:'no',n:'Reached 3,700 at 12:30 and 3,765 at 3:34 without pulling back into the zone.'},
+ {d:'Fri 4 Dec',dir:'Buy',lo:3610,hi:3640,t1:3700,t2:3765,stop:3570,r:'win',n:'Price was inside the zone (3,639 in the morning); both targets were hit and the close was 3,795.'},
+ {d:'Sat 5 Dec',dir:'Buy on a pullback',lo:3700,hi:3730,t1:3800,t2:3840,stop:3650,r:'open',n:'Market was closed Saturday and Sunday; the plan was re-issued Monday 7 Dec with the same levels. Entry zone not touched yet.'}
+];
+(function(){
+ var labels={win:['Target hit','up'],loss:['Stop hit','down'],no:['No trade','sub'],open:['Open','']};
+ var el=document.getElementById('log'); if(!el) return;
+ var n=function(x){return Number(x).toLocaleString('en-US')};
+ el.innerHTML=LOG.map(function(e){
+  var L=labels[e.r]||['Open',''];
+  return '<div style="border-top:1px solid var(--line);padding:10px 0">'
+   +'<div style="font-weight:700">'+e.d+' &mdash; '+e.dir+' '+n(e.lo)+'&ndash;'+n(e.hi)+'</div>'
+   +'<div class="sub">Target 1 '+n(e.t1)+' &middot; Target 2 '+n(e.t2)+' &middot; Stop a daily close below '+n(e.stop)+'</div>'
+   +'<div style="margin-top:4px">Result: <b class="'+L[1]+'">'+L[0]+'</b> &mdash; '+e.n+'</div></div>';
+ }).join('');
+ var c={win:0,loss:0,no:0,open:0}; LOG.forEach(function(e){c[e.r]++});
+ document.getElementById('logSum').textContent=LOG.length+' signals · '+c.loss+' stopped out · '+c.win+' hit targets · '+c.no+' no trade · '+c.open+' open';
+})();
 </script>
 </body>
 </html>
