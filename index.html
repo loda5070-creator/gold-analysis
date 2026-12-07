@@ -54,7 +54,7 @@ h1{font-size:14px;margin:0 0 6px;color:var(--mut);font-weight:600;text-transform
 <div class="sig WAIT" id="sig">--</div>
 <div id="why">Reading the market...</div>
 <div class="sub" style="margin-top:8px" id="inval"></div>
-<div class="plan" id="plan"><b>Daily analysis plan (Dec 6):</b> the market is closed and the last close was Friday at $3,795. Speculative buy on a pullback only: entry zone $3,700 to $3,730, target 1 $3,800, target 2 $3,840, stop on a daily close below $3,650. The idea is cancelled by a daily close below $3,650. Educational, not investment advice.</div>
+<div class="plan" id="plan">Reading the live price...</div>
 </div>
 
 <div class="grid">
@@ -104,6 +104,18 @@ async function run(){
  document.getElementById('price').textContent='$'+f(spot);
  const ce=document.getElementById('chg');ce.textContent=(chg>=0?'+':'')+f(chg)+' ('+(pct>=0?'+':'')+f(pct)+'%) vs yesterday';ce.className='chg '+(chg>=0?'up':'down');
  const wd=new Date().getUTCDay();document.getElementById('upd').textContent=((wd===6||wd===0)?'Markets are closed for the weekend, so the price is flat. ':'')+'Per troy ounce. Live at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+' your time.';
+
+ // plan rendered from live price
+ const PLAN={lo:3700,hi:3730,t1:3800,t2:3840,stop:3650};
+ (function(){
+  const el=document.getElementById('plan'); if(!el) return;
+  let t;
+  if(spot>PLAN.hi) t='Price is $'+f(spot)+' now, above the entry zone ($'+f(PLAN.lo,0)+' to $'+f(PLAN.hi,0)+'). No entry here and no chasing: the plan is a buy on a pullback into the zone, Target 1 $'+f(PLAN.t1,0)+', Target 2 $'+f(PLAN.t2,0)+', stop a daily close below $'+f(PLAN.stop,0)+'.';
+  else if(spot>=PLAN.lo) t='Price is $'+f(spot)+' now, inside the entry zone ($'+f(PLAN.lo,0)+' to $'+f(PLAN.hi,0)+'). The plan is live: Target 1 $'+f(PLAN.t1,0)+', Target 2 $'+f(PLAN.t2,0)+', stop a daily close below $'+f(PLAN.stop,0)+'.';
+  else if(spot>PLAN.stop) t='Price is $'+f(spot)+' now, below the entry zone but above the stop. No new entry until it reclaims $'+f(PLAN.lo,0)+', and the stop is a daily close below $'+f(PLAN.stop,0)+'.';
+  else t='Price is $'+f(spot)+' now, below the $'+f(PLAN.stop,0)+' stop. The plan is cancelled and there is no trade.';
+  el.innerHTML='<b>Current plan:</b> '+t+' Educational, not investment advice.';
+ })();
 
  const closes=C.map(x=>x.c);
  const e20=ema(closes,20).pop(), e50=ema(closes,50).pop(), r=rsi(closes);
