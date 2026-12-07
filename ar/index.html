@@ -73,6 +73,14 @@ h1{font-size:14px;margin:0 0 6px;color:var(--mut);font-weight:600;letter-spacing
 <a class="btn" id="join" href="https://t.me/dahab_signals_eg" target="_blank" rel="noopener">انضم للقناة المجانية</a>
 </div>
 
+<div class="card">
+<h1>سجل الإشارات <span class="tag">(كل إشارة، ربح أو خسارة)</span></h1>
+<div class="sub" style="margin-bottom:8px">كل إشارة اتنشرت ونتيجتها. الإشارة اللي منطقة دخولها ما اتلمستش مش خسارة ومش مكسب — دي صفقة ما حصلتش.</div>
+<div id="log">بجيب السجل...</div>
+<div class="sub" id="logSum" style="margin-top:10px"></div>
+<div class="sub" style="margin-top:6px"><a href="https://t.me/dahab_signals_eg/35" target="_blank" rel="noopener" style="color:var(--gold)">نفس السجل على القناة</a></div>
+</div>
+
 <div class="card note">
 <b>اقرا ده.</b> الصفحة دي أداة تحليل فني للتعليم والمعلومات. مش نصيحة مالية ومش عرض بيع أو شراء. الذهب متقلب، وأي صفقة ممكن تخسر، ولا تحليل ولا إشارة بتضمن ربح. الحركات اللي فاتت مش بتتنبأ بالجاي. خاطر بفلوس تقدر تخسرها بس، وقرارك قرارك.
 <div style="margin-top:8px">بتشتغل إزاي: المستويات من آخر 60 شمعة يومية (القمم والقيعان). الاتجاه من المتوسطين 20 و50 يوم والزخم (RSI 14). القراءة بقواعد ثابتة وبتتحدّث كل ما تفتح الصفحة.</div>
@@ -178,6 +186,28 @@ async function run(){
  document.getElementById('levels').innerHTML=h;
 }
 run().catch(e=>{console.error(e);document.getElementById('err').style.display='block';document.getElementById('upd').textContent=''});
+</script>
+<script>
+const LOG=[
+ {d:'الأربعاء 2 ديسمبر',dir:'شراء',lo:3580,hi:3610,t1:3700,t2:3808,stop:3520,r:'no',n:'السعر طلع من غير ما يرجع لمنطقة الدخول.'},
+ {d:'الخميس 3 ديسمبر',dir:'شراء على تراجع',lo:3610,hi:3640,t1:3700,t2:3765,stop:3570,r:'no',n:'وصل 3,700 الساعة 12:30 و3,765 الساعة 3:34 من غير ما ينزل للمنطقة.'},
+ {d:'الجمعة 4 ديسمبر',dir:'شراء',lo:3610,hi:3640,t1:3700,t2:3765,stop:3570,r:'win',n:'السعر كان جوه المنطقة (3,639 الصبح)، والهدفين اتحققوا، والإغلاق 3,795.'},
+ {d:'السبت 5 ديسمبر',dir:'شراء على تراجع',lo:3700,hi:3730,t1:3800,t2:3840,stop:3650,r:'open',n:'السوق كان مقفول السبت والأحد، والخطة اتنشرت تاني الاثنين 7 ديسمبر بنفس المستويات. منطقة الدخول ما اتلمستش لسه.'}
+];
+(function(){
+ var labels={win:['الهدف اتحقق','up'],loss:['الوقف اتحقق','down'],no:['مفيش صفقة','sub'],open:['مفتوحة','']};
+ var el=document.getElementById('log'); if(!el) return;
+ var n=function(x){return Number(x).toLocaleString('en-US')};
+ el.innerHTML=LOG.map(function(e){
+  var L=labels[e.r]||['مفتوحة',''];
+  return '<div style="border-top:1px solid var(--line);padding:10px 0">'
+   +'<div style="font-weight:700">'+e.d+' — '+e.dir+' من <bdi dir="ltr">'+n(e.lo)+'</bdi> لـ <bdi dir="ltr">'+n(e.hi)+'</bdi></div>'
+   +'<div class="sub">هدف أول <bdi dir="ltr">'+n(e.t1)+'</bdi> · هدف ثاني <bdi dir="ltr">'+n(e.t2)+'</bdi> · وقف: إغلاق يومي تحت <bdi dir="ltr">'+n(e.stop)+'</bdi></div>'
+   +'<div style="margin-top:4px">النتيجة: <b class="'+L[1]+'">'+L[0]+'</b> — '+e.n+'</div></div>';
+ }).join('');
+ var c={win:0,loss:0,no:0,open:0}; LOG.forEach(function(e){c[e.r]++});
+ document.getElementById('logSum').textContent=LOG.length+' إشارات · '+c.loss+' وقف خسارة · '+c.win+' حققت الأهداف · '+c.no+' مفيش صفقة · '+c.open+' مفتوحة';
+})();
 </script>
 </body>
 </html>
