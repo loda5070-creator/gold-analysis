@@ -207,5 +207,18 @@ document.getElementById('rows').innerHTML=LOG.map(function(e){
   '</tr>';
 }).join('');
 </script>
+<script>
+/* كاش-جارد: لو النسخة اللي في المتصفح أقدم من المنشورة، الصفحة تعيد تحميل نفسها مرة واحدة */
+(function(){
+  if(/[?&]nv=/.test(location.search))return;
+  if(!window.fetch)return;
+  var mine=UPDATED;
+  if(!mine)return;
+  fetch(location.pathname+'?probe='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var m=t.match(/const UPDATED='([^']*)'/);
+    if(m&&m[1]&&m[1]!==mine){location.replace(location.pathname+'?nv='+Date.now());}
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
