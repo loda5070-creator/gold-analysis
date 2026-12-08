@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سجل الإشارات | محمد علي جولد</title>
+<meta name="description" content="سجل مفتوح لكل إشارات الذهب: التاريخ، الاتجاه، منطقة الدخول، الهدف، الوقف، والنتيجة. النتائج بتتكتب مرة واحدة ومبتتعدلش.">
+<style>
+:root{--bg:#0e1116;--card:#171b22;--line:#262c36;--tx:#e8e6df;--mut:#8b93a1;--gold:#d4a73a;--g:#3fb37f;--r:#e0584f;--y:#d9b04a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 -apple-system,Segoe UI,Roboto,Noto Sans Arabic,Tahoma,Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--gold);text-decoration:none}
+.date{color:var(--mut);font-size:13px}
+h1{font-size:24px;margin:6px 0 4px;line-height:1.4}
+.lead{color:var(--mut);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.sum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pct{font-size:46px;font-weight:700;color:var(--gold);direction:ltr;unicode-bidi:isolate;letter-spacing:-.02em}
+.sum .sub{color:var(--mut);font-size:13.5px}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+@media(max-width:560px){.counts{grid-template-columns:repeat(2,1fr)}.pct{font-size:40px}}
+.cnt{background:#12161c;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cnt span{display:block;color:var(--mut);font-size:12px}
+.cnt b{font-size:20px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.alt{font-size:13px;color:var(--mut);margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.alt b{color:var(--tx);font-variant-numeric:tabular-nums}
+h2{font-size:15px;color:var(--mut);font-weight:600;margin:0 0 10px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:660px}
+th{text-align:right;color:var(--mut);font-weight:600;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d{font-weight:600;white-space:nowrap}
+.n{display:block;color:var(--mut);font-size:11.5px;font-weight:400;white-space:normal;margin-top:3px;max-width:240px}
+.b{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.b-win{background:rgba(63,179,127,.15);color:var(--g)}
+.b-loss{background:rgba(224,88,79,.15);color:var(--r)}
+.b-no{background:rgba(139,147,161,.15);color:var(--mut)}
+.b-open{background:rgba(217,176,74,.15);color:var(--y)}
+.rules{font-size:13px;color:var(--mut);margin:0;padding:0 18px 0 0}
+.rules li{margin-bottom:6px}
+a.btn{display:block;text-align:center;background:var(--gold);color:#17130a;font-weight:800;padding:15px;border-radius:12px;text-decoration:none;font-size:17px;margin:6px 0}
+a.btn:hover{filter:brightness(1.08)}
+.note{font-size:12.5px;color:var(--mut);margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <a class="brand" href="https://loda5070-creator.github.io/gold-analysis/ar/">محمد علي جولد</a>
+  <div class="date" id="updated"></div>
+</header>
+
+<h1>سجل الإشارات</h1>
+<p class="lead">كل إشارة اتنشرت على القناة من أول يوم، بتاريخها ومستوياتها ونتيجتها. النتيجة بتتكتب مرة واحدة بعد ما الإشارة تقفل، ومبتتعدلش، ومفيش إشارة بتتحذف.</p>
+
+<div class="card">
+  <h2>نسبة النجاح — محسوبة من الجدول</h2>
+  <div class="sum">
+    <div class="pct" id="pct">--</div>
+    <div class="sub" id="pctsub"></div>
+  </div>
+  <div class="counts" id="counts"></div>
+  <div class="alt" id="alt"></div>
+</div>
+
+<div class="card">
+  <h2>الجدول</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>التاريخ</th>
+          <th>الاتجاه</th>
+          <th>منطقة الدخول</th>
+          <th>الهدف</th>
+          <th>الوقف</th>
+          <th>النتيجة</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>قواعد السجل</h2>
+  <ul class="rules">
+    <li>النتيجة بتتكتب مرة واحدة بعد ما الإشارة تقفل، وممنوع تتعدل بعد كده.</li>
+    <li>مفيش إشارة بتتحذف لو خسرت — السجل بيفضل زي ما هو.</li>
+    <li>الأرقام كلها بالدولار للأونصة (XAU/USD).</li>
+    <li>الوقف بيتأكد بإغلاق يومي تحت المستوى، مش بلمسة سعر.</li>
+    <li>«مفيش صفقة» يعني السعر طلع أو نزل من غير ما يرجع لمنطقة الدخول، فالإشارة ما اتنفذتش — مش خسارة.</li>
+    <li>النسبة فوق محسوبة من الجدول نفسه، مش مكتوبة بإيد.</li>
+  </ul>
+  <p class="note">تحليل تعليمي، مش نصيحة استثمارية، وأي صفقة ممكن تخسر. القرار قرارك.</p>
+</div>
+
+<a class="btn" href="https://loda5070-creator.github.io/gold-analysis/ar/">تحليل الذهب النهاردة ←</a>
+
+</div>
+
+<script>
+const UPDATED='الثلاثاء 8 ديسمبر 2026، 10:27 ص';
+const LOG=[
+ {d:'الأربعاء 2 ديسمبر',dir:'شراء',lo:3580,hi:3610,t1:3700,t2:3808,stop:3520,r:'no',n:'السعر طلع من غير ما يرجع لمنطقة الدخول.'},
+ {d:'الخميس 3 ديسمبر',dir:'شراء على تراجع',lo:3610,hi:3640,t1:3700,t2:3765,stop:3570,r:'no',n:'وصل 3,700 الساعة 12:30 و3,765 الساعة 3:34 من غير ما ينزل للمنطقة.'},
+ {d:'الجمعة 4 ديسمبر',dir:'شراء',lo:3610,hi:3640,t1:3700,t2:3765,stop:3570,r:'win',n:'السعر كان جوه المنطقة (3,639 الصبح)، والهدفين اتحققوا، والإغلاق 3,795.'},
+ {d:'السبت 5 ديسمبر',dir:'شراء على تراجع',lo:3700,hi:3730,t1:3800,t2:3840,stop:3650,r:'open',n:'السوق كان مقفول السبت والأحد، والخطة اتنشرت تاني الاثنين 7 ديسمبر والثلاثاء 8 ديسمبر بنفس المستويات. منطقة الدخول ما اتلمستش لسه.'}
+];
+
+const LAB={win:['الهدف اتحقق','b-win'],loss:['الوقف اتحقق','b-loss'],no:['مفيش صفقة','b-no'],open:['مفتوحة','b-open']};
+const nf=function(x){return Number(x).toLocaleString('en-US')};
+
+const wins=LOG.filter(function(e){return e.r==='win'}).length;
+const losses=LOG.filter(function(e){return e.r==='loss'}).length;
+const noTrade=LOG.filter(function(e){return e.r==='no'}).length;
+const open=LOG.filter(function(e){return e.r==='open'}).length;
+const filled=wins+losses;
+const closed=wins+losses+noTrade;
+
+document.getElementById('updated').textContent='آخر تحديث: '+UPDATED;
+document.getElementById('pct').textContent=(filled?Math.round(wins/filled*100):0)+'%';
+document.getElementById('pctsub').textContent=filled
+  ? 'نسبة الصفقات اللي اتنفذت وقفلت على الهدف: '+wins+' من '+filled
+  : 'مفيش صفقة اتنفذت وقفلت لسه';
+
+document.getElementById('counts').innerHTML=
+  [['إشارات منشورة',LOG.length],['اتنفذت',filled],['هدف اتحقق',wins],['وقف اتحقق',losses],['مفيش صفقة',noTrade],['لسه مفتوحة',open]]
+  .map(function(c){return '<div class="cnt"><span>'+c[0]+'</span><b>'+c[1]+'</b></div>'}).join('');
+
+document.getElementById('alt').innerHTML='من كل الإشارات المنشورة اللي اتقفلت (من غير المفتوحة): <b>'+wins+' من '+closed+
+  '</b> — يعني <b>'+(closed?Math.round(wins/closed*100):0)+'%</b>. «مفيش صفقة» مش خسارة ومش ربح، بس بتتحسب هنا عشان الأرقام متتجمّلش.';
+
+document.getElementById('rows').innerHTML=LOG.map(function(e){
+  const L=LAB[e.r]||LAB.open;
+  return '<tr>'+
+    '<td><span class="d">'+e.d+'</span>'+(e.n?'<span class="n">'+e.n+'</span>':'')+'</td>'+
+    '<td>'+e.dir+'</td>'+
+    '<td class="num">'+nf(e.lo)+' – '+nf(e.hi)+'</td>'+
+    '<td class="num">'+nf(e.t1)+' / '+nf(e.t2)+'</td>'+
+    '<td class="num">إغلاق يومي تحت '+nf(e.stop)+'</td>'+
+    '<td><span class="b '+L[1]+'">'+L[0]+'</span></td>'+
+  '</tr>';
+}).join('');
+</script>
+</body>
+</html>
