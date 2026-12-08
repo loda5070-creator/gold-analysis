@@ -162,8 +162,20 @@ document.getElementById('updated').textContent='آخر تحديث: '+UPDATED;
     '<div class="lv"><span>الهدف التاني</span><b class="num">'+nf(o.t2)+'</b></div>'+
     '<div class="lv"><span>الوقف</span><b class="num">إغلاق يومي تحت '+nf(o.stop)+'</b></div>'+
     '<div class="lv"><span>الحالة</span><b>'+st+'</b></div>'+
-    '<div class="alt">الأونصة دلوقتي: <b class="num">'+nf(NOW.price)+' $</b> — اقتباس الساعة '+NOW.at+' بتوقيت القاهرة ('+NOW.src+'). الرقم ده بيتحدث كل صباح قبل الظهر.</div>';
+    '<div class="alt" id="priceLine">الأونصة دلوقتي: <b class="num">'+nf(NOW.price)+' $</b> — اقتباس الساعة '+NOW.at+' بتوقيت القاهرة ('+NOW.src+'). الرقم ده بيتحدث كل صباح قبل الظهر.</div>';
+  livePrice();
 })();
+
+/* سعر حي: بنجيب الأونصة من نفس المصدر اللي بنستخدمه في التحليل؛ لو فشل السطر الثابت بيفضل مكانه */
+function livePrice(){
+  var el=document.getElementById('priceLine');
+  if(!el||!window.fetch) return;
+  fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    if(!d||!d.price) return;
+    var s=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(d.updatedAt||Date.now())).replace('AM','ص').replace('PM','م');
+    el.innerHTML='الأونصة دلوقتي: <b class="num">'+nf(Math.round(d.price))+' $</b> — اقتباس حي الساعة '+s+' بتوقيت القاهرة (gold-api).';
+  }).catch(function(){});
+}
 
 const big=document.getElementById('big');
 const sub=document.getElementById('pctsub');
