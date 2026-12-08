@@ -16,11 +16,12 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 h1{font-size:24px;margin:6px 0 4px;line-height:1.4}
 .lead{color:var(--mut);font-size:14px;margin:0 0 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
-.sum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.pct{font-size:46px;font-weight:700;color:var(--gold);direction:ltr;unicode-bidi:isolate;letter-spacing:-.02em}
-.sum .sub{color:var(--mut);font-size:13.5px}
+.sum{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big{font-size:30px;font-weight:700;color:var(--gold);direction:ltr;unicode-bidi:isolate;letter-spacing:-.01em}
+.big.pct{font-size:46px;letter-spacing:-.02em}
+.sum .sub{color:var(--mut);font-size:13.5px;flex:1;min-width:220px}
 .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-@media(max-width:560px){.counts{grid-template-columns:repeat(2,1fr)}.pct{font-size:40px}}
+@media(max-width:560px){.counts{grid-template-columns:repeat(2,1fr)}.big.pct{font-size:40px}}
 .cnt{background:#12161c;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .cnt span{display:block;color:var(--mut);font-size:12px}
 .cnt b{font-size:20px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
@@ -59,9 +60,9 @@ a.btn:hover{filter:brightness(1.08)}
 <p class="lead">كل إشارة اتنشرت على القناة من أول يوم، بتاريخها ومستوياتها ونتيجتها. النتيجة بتتكتب مرة واحدة بعد ما الإشارة تقفل، ومبتتعدلش، ومفيش إشارة بتتحذف.</p>
 
 <div class="card">
-  <h2>نسبة النجاح — محسوبة من الجدول</h2>
+  <h2>النتيجة — محسوبة من الجدول</h2>
   <div class="sum">
-    <div class="pct" id="pct">--</div>
+    <div class="big" id="big">--</div>
     <div class="sub" id="pctsub"></div>
   </div>
   <div class="counts" id="counts"></div>
@@ -94,8 +95,8 @@ a.btn:hover{filter:brightness(1.08)}
     <li>مفيش إشارة بتتحذف لو خسرت — السجل بيفضل زي ما هو.</li>
     <li>الأرقام كلها بالدولار للأونصة (XAU/USD).</li>
     <li>الوقف بيتأكد بإغلاق يومي تحت المستوى، مش بلمسة سعر.</li>
-    <li>«مفيش صفقة» يعني السعر طلع أو نزل من غير ما يرجع لمنطقة الدخول، فالإشارة ما اتنفذتش — مش خسارة.</li>
-    <li>النسبة فوق محسوبة من الجدول نفسه، مش مكتوبة بإيد.</li>
+    <li>«مفيش صفقة» يعني السعر طلع أو نزل من غير ما يرجع لمنطقة الدخول، فالإشارة ما اتنفذتش — مش خسارة ومش ربح.</li>
+    <li>الأرقام فوق محسوبة من الجدول نفسه، ومش مكتوبة بإيد. النسبة المئوية مش بتظهر قبل 10 صفقات مقفولة على الأقل، عشان رقم على صفقة واحدة بيدي انطباع أقوى من الحقيقة.</li>
   </ul>
   <p class="note">تحليل تعليمي، مش نصيحة استثمارية، وأي صفقة ممكن تخسر. القرار قرارك.</p>
 </div>
@@ -105,7 +106,8 @@ a.btn:hover{filter:brightness(1.08)}
 </div>
 
 <script>
-const UPDATED='الثلاثاء 8 ديسمبر 2026، 10:27 ص';
+const UPDATED='الثلاثاء 8 ديسمبر 2026، 12:45 م';
+const MIN_FOR_PCT=10;
 const LOG=[
  {d:'الأربعاء 2 ديسمبر',dir:'شراء',lo:3580,hi:3610,t1:3700,t2:3808,stop:3520,r:'no',n:'السعر طلع من غير ما يرجع لمنطقة الدخول.'},
  {d:'الخميس 3 ديسمبر',dir:'شراء على تراجع',lo:3610,hi:3640,t1:3700,t2:3765,stop:3570,r:'no',n:'وصل 3,700 الساعة 12:30 و3,765 الساعة 3:34 من غير ما ينزل للمنطقة.'},
@@ -121,20 +123,26 @@ const losses=LOG.filter(function(e){return e.r==='loss'}).length;
 const noTrade=LOG.filter(function(e){return e.r==='no'}).length;
 const open=LOG.filter(function(e){return e.r==='open'}).length;
 const filled=wins+losses;
-const closed=wins+losses+noTrade;
 
 document.getElementById('updated').textContent='آخر تحديث: '+UPDATED;
-document.getElementById('pct').textContent=(filled?Math.round(wins/filled*100):0)+'%';
-document.getElementById('pctsub').textContent=filled
-  ? 'نسبة الصفقات اللي اتنفذت وقفلت على الهدف: '+wins+' من '+filled
-  : 'مفيش صفقة اتنفذت وقفلت لسه';
+
+const big=document.getElementById('big');
+const sub=document.getElementById('pctsub');
+if(filled>=MIN_FOR_PCT){
+  big.className='big pct';
+  big.textContent=Math.round(wins/filled*100)+'%';
+  sub.textContent='نسبة الصفقات اللي اتنفذت وقفلت على الهدف: '+wins+' من '+filled;
+}else{
+  big.className='big';
+  big.textContent=wins+' من '+filled;
+  sub.textContent='هدف اتحقق '+wins+' من '+filled+' صفقة اتنفذت وقفلت. النسبة المئوية هتظهر بعد '+MIN_FOR_PCT+' صفقات مقفولة على الأقل.';
+}
 
 document.getElementById('counts').innerHTML=
-  [['إشارات منشورة',LOG.length],['اتنفذت',filled],['هدف اتحقق',wins],['وقف اتحقق',losses],['مفيش صفقة',noTrade],['لسه مفتوحة',open]]
+  [['إشارات منشورة',LOG.length],['اتنفذت وقفلت',filled],['هدف اتحقق',wins],['وقف اتحقق',losses],['مفيش صفقة',noTrade],['لسه مفتوحة',open]]
   .map(function(c){return '<div class="cnt"><span>'+c[0]+'</span><b>'+c[1]+'</b></div>'}).join('');
 
-document.getElementById('alt').innerHTML='من كل الإشارات المنشورة اللي اتقفلت (من غير المفتوحة): <b>'+wins+' من '+closed+
-  '</b> — يعني <b>'+(closed?Math.round(wins/closed*100):0)+'%</b>. «مفيش صفقة» مش خسارة ومش ربح، بس بتتحسب هنا عشان الأرقام متتجمّلش.';
+document.getElementById('alt').innerHTML='«مفيش صفقة» <b>'+noTrade+'</b>: السعر طلع أو نزل من غير ما يرجع لمنطقة الدخول، فالإشارة ما اتنفذتش. مش خسارة ومش ربح، وعشان كده مش داخلة في النسبة. ولسه مفتوحة: <b>'+open+'</b>.';
 
 document.getElementById('rows').innerHTML=LOG.map(function(e){
   const L=LAB[e.r]||LAB.open;
