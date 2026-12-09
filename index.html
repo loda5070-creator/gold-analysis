@@ -117,6 +117,8 @@ async function run(){
  const PLAN={lo:3700,hi:3730,t1:3800,t2:3840,stop:3650};
  (function(){
   const el=document.getElementById('plan'); if(!el) return;
+  el.innerHTML='<b>Current plan:</b> the 5 December plan closed on both targets: first target 3,800 reached at 10:48 PM (gold-api 3,819.56 and egy.gold 3,823), second target 3,840 reached at 11:49 PM (gold-api 3,842.22 and egy.gold 3,842). A new plan comes with the morning card. Educational only, the decision is yours.';
+  return;
   let t;
   if(spot>PLAN.hi) t='Price is $'+f(spot)+' now, above the entry zone ($'+f(PLAN.lo,0)+' to $'+f(PLAN.hi,0)+'). No entry here and no chasing: the plan is a buy on a pullback into the zone, Target 1 $'+f(PLAN.t1,0)+', Target 2 $'+f(PLAN.t2,0)+', stop a daily close below $'+f(PLAN.stop,0)+'.';
   else if(spot>=PLAN.lo) t='Price is $'+f(spot)+' now, inside the entry zone ($'+f(PLAN.lo,0)+' to $'+f(PLAN.hi,0)+'). The plan is live: Target 1 $'+f(PLAN.t1,0)+', Target 2 $'+f(PLAN.t2,0)+', stop a daily close below $'+f(PLAN.stop,0)+'.';
@@ -191,7 +193,7 @@ const LOG=[
  {d:'Wed 2 Dec',dir:'Buy',lo:3580,hi:3610,t1:3700,t2:3808,stop:3520,r:'no',n:'Price never came back to the entry zone.'},
  {d:'Thu 3 Dec',dir:'Buy on a pullback',lo:3610,hi:3640,t1:3700,t2:3765,stop:3570,r:'no',n:'Reached 3,700 at 12:30 and 3,765 at 3:34 without pulling back into the zone.'},
  {d:'Fri 4 Dec',dir:'Buy',lo:3610,hi:3640,t1:3700,t2:3765,stop:3570,r:'win',n:'Price was inside the zone (3,639 in the morning); both targets were hit and the close was 3,795.'},
- {d:'Sat 5 Dec',dir:'Buy on a pullback',lo:3700,hi:3730,t1:3800,t2:3840,stop:3650,r:'open',n:'Market was closed Saturday and Sunday; the plan was re-issued Monday 7 Dec with the same levels. Entry zone not touched yet.'}
+ {d:'Sat 5 Dec',dir:'Buy on a pullback',lo:3700,hi:3730,t1:3800,t2:3840,stop:3650,r:'win',n:'Market was closed Saturday and Sunday; the plan was re-issued Monday 7, Tuesday 8 and Wednesday 9 Dec with the same levels. Filled Wednesday 9 Dec at 9:18 PM at 3,720-3,724 (gold-api 3,724.51 and egy.gold 3,720). First target 3,800 reached at 10:48 PM (gold-api 3,819.56 and egy.gold 3,823); second target 3,840 reached at 11:49 PM (gold-api 3,842.22 and egy.gold 3,842).'}
 ];
 (function(){
  var labels={win:['Target hit','up'],loss:['Stop hit','down'],no:['No trade','sub'],open:['Open','']};
