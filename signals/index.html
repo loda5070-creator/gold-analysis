@@ -123,7 +123,7 @@ a.btn:hover{filter:brightness(1.08)}
 <script>
 /* سطر التحديث اليومي: التاريخ والوقت + سعر الأونصة اللحظي بمصدره */
 const UPDATED='الأحد 13 ديسمبر 2026، 10:25 ص';
-const NOW={price:3731,at:'آخر إغلاق الجمعة 11 ديسمبر',src:'gold-api'};
+const NOW={price:3731,at:'آخر إغلاق',src:'gold-api',label:'آخر إغلاق الجمعة 11 ديسمبر (gold-api). السوق العالمي مقفول ويفتح 1 صباح الاثنين، فالرقم مش سعر حي.'};
 const MIN_FOR_PCT=10;
 
 const LOG=[
@@ -167,7 +167,7 @@ document.getElementById('updated').textContent='آخر تحديث: '+UPDATED;
     '<div class="lv"><span>الهدف التاني</span><b class="num">'+nf(o.t2)+'</b></div>'+
     '<div class="lv"><span>الوقف</span><b class="num">إغلاق يومي تحت '+nf(o.stop)+'</b></div>'+
     '<div class="lv"><span>الحالة</span><b>'+st+'</b></div>'+
-    '<div class="alt" id="priceLine">الأونصة دلوقتي: <b class="num">'+nf(NOW.price)+' $</b> — اقتباس الساعة '+NOW.at+' بتوقيت القاهرة ('+NOW.src+'). الرقم ده بيتحدث كل صباح قبل الظهر.</div>';
+    '<div class="alt" id="priceLine">الأونصة دلوقتي: <b class="num">'+nf(NOW.price)+' $</b> — '+(NOW.label||('اقتباس الساعة '+NOW.at+' بتوقيت القاهرة ('+NOW.src+'). الرقم ده بيتحدث كل صباح قبل الظهر.'))+'</div>';
   livePrice();
 })();
 
