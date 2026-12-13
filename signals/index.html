@@ -178,7 +178,11 @@ function livePrice(){
   fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
     if(!d||!d.price) return;
     var s=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(d.updatedAt||Date.now())).replace('AM','ص').replace('PM','م');
-    el.innerHTML='الأونصة دلوقتي: <b class="num">'+nf(Math.round(d.price))+' $</b> — اقتباس حي الساعة '+s+' بتوقيت القاهرة (gold-api).';
+    var cairo=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'}));
+    var wd=cairo.getDay(), hm=cairo.getHours()*60+cairo.getMinutes();
+    var closed=(wd===6)||(wd===0)||(wd===1&&hm<60);
+    el.innerHTML='الأونصة دلوقتي: <b class="num">'+nf(Math.round(d.price))+' $</b> — '+
+      (closed ? ('آخر إغلاق (gold-api). السوق العالمي مقفول ويفتح 1 صباح الاثنين بتوقيت القاهرة، فالرقم مش سعر حي.') : ('اقتباس حي الساعة '+s+' بتوقيت القاهرة (gold-api).'));
   }).catch(function(){});
 }
 
