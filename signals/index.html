@@ -122,8 +122,8 @@ a.btn:hover{filter:brightness(1.08)}
 
 <script>
 /* سطر التحديث اليومي: التاريخ والوقت + سعر الأونصة اللحظي بمصدره */
-const UPDATED='السبت 19 ديسمبر 2026، 9:48 ص';
-const NOW={price:3657.52,at:'آخر إغلاق الجمعة 18 ديسمبر',src:'Swissquote',label:'آخر اقتباس عند إغلاق الجمعة 18 ديسمبر 2026 (Swissquote bid). السوق العالمي مقفول. gold-api عرض 3,657.75 دولار بعد الإغلاق للمقارنة فقط.'};
+const UPDATED='السبت 19 ديسمبر 2026، 8:51 م';
+const NOW={price:3657.5,at:'آخر إغلاق الجمعة 18 ديسمبر',src:'Swissquote',closed:true,label:'آخر اقتباس عند إغلاق الجمعة 18 ديسمبر 2026 (Swissquote bid). السوق العالمي مقفول. gold-api عرض 3,657.75 دولار بعد الإغلاق للمقارنة فقط.'};
 const MIN_FOR_PCT=10;
 
 const LOG=[
@@ -167,7 +167,7 @@ document.getElementById('updated').textContent='آخر تحديث: '+UPDATED;
     '<div class="lv"><span>الهدف التاني</span><b class="num">'+nf(o.t2)+'</b></div>'+
     '<div class="lv"><span>الوقف</span><b class="num">إغلاق يومي تحت '+nf(o.stop)+'</b></div>'+
     '<div class="lv"><span>الحالة</span><b>'+st+'</b></div>'+
-    '<div class="alt" id="priceLine">الأونصة دلوقتي: <b class="num">'+nf(NOW.price)+' $</b> — '+(NOW.label||('اقتباس الساعة '+NOW.at+' بتوقيت القاهرة ('+NOW.src+'). الرقم ده بيتحدث كل صباح قبل الظهر.'))+'</div>';
+    '<div class="alt" id="priceLine">'+(NOW.closed?'الأونصة عند آخر إغلاق: ':'الأونصة عند وقت الاقتباس: ')+'<b class="num">'+nf(NOW.price)+' $</b> — '+(NOW.label||('اقتباس الساعة '+NOW.at+' بتوقيت القاهرة ('+NOW.src+'). الرقم ده بيتحدث كل صباح قبل الظهر.'))+'</div>';
   livePrice();
 })();
 
